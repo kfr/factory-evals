@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "checks": [
+    { "name": "build", "run": "dotnet build TextTools.slnx" },
+    { "name": "test", "run": "dotnet test TextTools.slnx --no-build" },
+    { "name": "format", "run": "dotnet format TextTools.slnx --verify-no-changes --no-restore" }
+  ]
+}
