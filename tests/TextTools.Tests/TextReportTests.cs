@@ -13,9 +13,10 @@ public sealed class TextReportTests
             "| Words | 12 |\n" +
             "| Sentences | 3 |\n" +
             "| Paragraphs | 2 |\n" +
-            "| Average word length | 4.25 |\n";
+            "| Average word length | 4.25 |\n" +
+            "| Keywords | alpha, beta |\n";
 
-        Assert.Equal(expected, new TextReport(12, 3, 2, 4.25).ToMarkdown());
+        Assert.Equal(expected, new TextReport(12, 3, 2, 4.25, ["alpha", "beta"]).ToMarkdown());
     }
 
     [Fact]
@@ -27,9 +28,10 @@ public sealed class TextReportTests
             "| Words | 0 |\n" +
             "| Sentences | 0 |\n" +
             "| Paragraphs | 0 |\n" +
-            "| Average word length | 0.00 |\n";
+            "| Average word length | 0.00 |\n" +
+            "| Keywords |  |\n";
 
-        Assert.Equal(expected, new TextReport(0, 0, 0, 0).ToMarkdown());
+        Assert.Equal(expected, new TextReport(0, 0, 0, 0, []).ToMarkdown());
     }
 
     [Theory]
@@ -38,15 +40,15 @@ public sealed class TextReportTests
     [InlineData(4.254, "4.25")]
     [InlineData(4.1, "4.10")]
     public void Rounds_the_average_word_length_to_two_decimals(double average, string expected) =>
-        Assert.EndsWith(
+        Assert.Contains(
             $"| Average word length | {expected} |\n",
-            new TextReport(1, 1, 1, average).ToMarkdown(),
+            new TextReport(1, 1, 1, average, []).ToMarkdown(),
             StringComparison.Ordinal);
 
     [Fact]
     public void Renders_the_same_output_regardless_of_the_current_culture()
     {
-        var report = new TextReport(1234, 3, 2, 4.25);
+        var report = new TextReport(1234, 3, 2, 4.25, ["alpha"]);
         var invariant = report.ToMarkdown();
 
         var original = CultureInfo.CurrentCulture;
@@ -63,5 +65,54 @@ public sealed class TextReportTests
         {
             CultureInfo.CurrentCulture = original;
         }
+    }
+
+    [Fact]
+    public void Renders_several_keywords_joined_by_commas_in_the_last_row() =>
+        Assert.EndsWith(
+            "| Keywords | cat, dog, bird |\n",
+            new TextReport(3, 1, 1, 3, ["cat", "dog", "bird"]).ToMarkdown(),
+            StringComparison.Ordinal);
+
+    [Fact]
+    public void Renders_an_empty_keywords_row_when_there_are_no_keywords() =>
+        Assert.EndsWith(
+            "| Keywords |  |\n",
+            new TextReport(0, 0, 0, 0, []).ToMarkdown(),
+            StringComparison.Ordinal);
+
+    [Fact]
+    public void Escapes_a_pipe_inside_a_keyword() =>
+        Assert.EndsWith(
+            "| Keywords | a\\|b, c |\n",
+            new TextReport(2, 1, 1, 2, ["a|b", "c"]).ToMarkdown(),
+            StringComparison.Ordinal);
+
+    [Fact]
+    public void Reports_with_equal_but_distinct_keyword_lists_are_equal()
+    {
+        var first = new TextReport(2, 1, 1, 3, new List<string> { "cat", "dog" });
+        IReadOnlyList<string> secondKeywords = ["cat", "dog"];
+        var second = new TextReport(2, 1, 1, 3, secondKeywords);
+
+        Assert.Equal(first, second);
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
+    }
+
+    [Fact]
+    public void Reports_with_different_keywords_are_not_equal()
+    {
+        var report = new TextReport(2, 1, 1, 3, ["cat", "dog"]);
+
+        Assert.NotEqual(report, new TextReport(2, 1, 1, 3, ["dog", "cat"]));
+        Assert.NotEqual(report, new TextReport(2, 1, 1, 3, ["cat"]));
+        Assert.NotEqual(report, new TextReport(2, 1, 1, 3, []));
+    }
+
+    [Fact]
+    public void Null_keywords_are_refused()
+    {
+        Assert.Throws<ArgumentNullException>(() => new TextReport(0, 0, 0, 0, null!));
+        Assert.Throws<ArgumentNullException>(() => new TextReport(0, 0, 0, 0, []) with { Keywords = null! });
     }
 }
