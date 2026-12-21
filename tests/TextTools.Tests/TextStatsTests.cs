@@ -1,0 +1,42 @@
+namespace TextTools.Tests;
+
+public sealed class TextStatsTests
+{
+    [Fact]
+    public void Builds_the_full_report_for_a_multi_paragraph_text() =>
+        Assert.Equal(
+            new TextReport(7, 3, 2, 33.0 / 7),
+            TextStats.Analyze("Hello world. How are you?\n\nFine, thanks!"));
+
+    [Theory]
+    [InlineData("one")]
+    [InlineData("  one two\tthree\n")]
+    [InlineData("Hello, world! How are you?")]
+    [InlineData("a\r\n\r\nb c")]
+    public void Word_count_matches_WordCount(string text) =>
+        Assert.Equal(WordCount.Of(text), TextStats.Analyze(text).Words);
+
+    [Theory]
+    [InlineData("Hello, world!", 6.0)]
+    [InlineData("a bb ccc", 2.0)]
+    [InlineData("ab abc", 2.5)]
+    [InlineData("  one\n\ntwo  ", 3.0)]
+    [InlineData("...", 3.0)]
+    public void Average_word_length_counts_punctuation_toward_length(string text, double expected) =>
+        Assert.Equal(expected, TextStats.Analyze(text).AverageWordLength);
+
+    [Fact]
+    public void Average_word_length_is_not_rounded() =>
+        Assert.Equal(4.0 / 3, TextStats.Analyze("a b cc").AverageWordLength);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(" \t\r\n\n ")]
+    public void Empty_or_white_space_only_text_gives_a_report_of_zeros(string text) =>
+        Assert.Equal(new TextReport(0, 0, 0, 0), TextStats.Analyze(text));
+
+    [Fact]
+    public void Null_is_refused() =>
+        Assert.Throws<ArgumentNullException>(() => TextStats.Analyze(null!));
+}
