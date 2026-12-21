@@ -5,7 +5,7 @@ public sealed class TextStatsTests
     [Fact]
     public void Builds_the_full_report_for_a_multi_paragraph_text() =>
         Assert.Equal(
-            new TextReport(7, 3, 2, 33.0 / 7),
+            new TextReport(7, 3, 2, 33.0 / 7, ["fine,", "hello", "how", "thanks!", "world."]),
             TextStats.Analyze("Hello world. How are you?\n\nFine, thanks!"));
 
     [Theory]
@@ -34,9 +34,29 @@ public sealed class TextStatsTests
     [InlineData(" ")]
     [InlineData(" \t\r\n\n ")]
     public void Empty_or_white_space_only_text_gives_a_report_of_zeros(string text) =>
-        Assert.Equal(new TextReport(0, 0, 0, 0), TextStats.Analyze(text));
+        Assert.Equal(new TextReport(0, 0, 0, 0, []), TextStats.Analyze(text));
 
     [Fact]
     public void Null_is_refused() =>
         Assert.Throws<ArgumentNullException>(() => TextStats.Analyze(null!));
+
+    [Theory]
+    [InlineData("The cat sat on the mat. The cat ran.")]
+    [InlineData("one two three four five six seven eight")]
+    [InlineData("Apple apple banana")]
+    public void Keywords_match_the_top_five_from_Keywords(string text) =>
+        Assert.Equal(Keywords.Top(text, 5), TextStats.Analyze(text).Keywords);
+
+    [Fact]
+    public void Returns_at_most_five_keywords() =>
+        Assert.Equal(
+            ["eight", "five", "four", "one", "seven"],
+            TextStats.Analyze("one two three four five six seven eight").Keywords);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(" \t\r\n\n ")]
+    public void Empty_or_white_space_only_text_gives_no_keywords(string text) =>
+        Assert.Empty(TextStats.Analyze(text).Keywords);
 }
