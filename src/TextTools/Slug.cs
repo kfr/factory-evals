@@ -37,4 +37,24 @@ public static class Slug
 
         return slug.ToString();
     }
+
+    /// <summary>
+    /// Makes a slug of at most <paramref name="maxLength"/> characters, cutting at the last dash
+    /// that fits, or at <paramref name="maxLength"/> when no dash fits.
+    /// </summary>
+    public static string From(string text, int maxLength)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, 1);
+
+        var slug = From(text);
+        if (slug.Length <= maxLength)
+        {
+            return slug;
+        }
+
+        var lastDash = slug.LastIndexOf('-', maxLength);
+        var cut = lastDash > 0 ? lastDash : maxLength;
+        return slug[..cut].TrimEnd('-');
+    }
 }
