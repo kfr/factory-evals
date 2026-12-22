@@ -12,6 +12,28 @@ public sealed class SlugTests
     public void Makes_a_lowercase_slug_with_single_dashes(string text, string expected) =>
         Assert.Equal(expected, Slug.From(text));
 
+    [Theory]
+    [InlineData("Don't stop", "dont-stop")]
+    [InlineData("Don\u2019t stop", "dont-stop")]
+    [InlineData("It's Bob's", "its-bobs")]
+    [InlineData("Rock 'n' roll", "rock-n-roll")]
+    [InlineData("'Quoted'", "quoted")]
+    public void Removes_apostrophes_without_leaving_a_dash(string text, string expected) =>
+        Assert.Equal(expected, Slug.From(text));
+
+    [Theory]
+    [InlineData("Don't stop believing", 10, "dont-stop")]
+    [InlineData("Don\u2019t stop believing", 10, "dont-stop")]
+    public void Removes_apostrophes_without_leaving_a_dash_with_a_max_length(string text, int maxLength, string expected) =>
+        Assert.Equal(expected, Slug.From(text, maxLength));
+
+    [Theory]
+    [InlineData("Hello-world/again", "hello-world-again")]
+    [InlineData("Don\"t stop", "don-t-stop")]
+    [InlineData("Don`t stop", "don-t-stop")]
+    public void Turns_other_punctuation_into_a_dash(string text, string expected) =>
+        Assert.Equal(expected, Slug.From(text));
+
     [Fact]
     public void Null_is_refused() =>
         Assert.Throws<ArgumentNullException>(() => Slug.From(null!));

@@ -3,9 +3,15 @@ using System.Text;
 
 namespace TextTools;
 
-/// <summary>Turns titles into URL slugs, e.g. "Hello, World!" becomes "hello-world".</summary>
+/// <summary>
+/// Turns titles into URL slugs, e.g. "Hello, World!" becomes "hello-world".
+/// Apostrophes, straight or typographic, are removed so "Don't stop" becomes "dont-stop".
+/// </summary>
 public static class Slug
 {
+    private const char Apostrophe = '\'';
+    private const char TypographicApostrophe = '\u2019';
+
     public static string From(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -14,7 +20,8 @@ public static class Slug
         var pendingDash = false;
         foreach (var c in text.Normalize(NormalizationForm.FormD))
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark
+                || c is Apostrophe or TypographicApostrophe)
             {
                 continue;
             }
