@@ -8,7 +8,8 @@ public sealed record TextReport(
     int Sentences,
     int Paragraphs,
     double AverageWordLength,
-    IReadOnlyList<string> Keywords)
+    IReadOnlyList<string> Keywords,
+    int ReadingMinutes)
 {
     private readonly IReadOnlyList<string> _keywords =
         Keywords ?? throw new ArgumentNullException(nameof(Keywords));
@@ -31,7 +32,8 @@ public sealed record TextReport(
         && Sentences == other.Sentences
         && Paragraphs == other.Paragraphs
         && AverageWordLength.Equals(other.AverageWordLength)
-        && Keywords.SequenceEqual(other.Keywords, StringComparer.Ordinal);
+        && Keywords.SequenceEqual(other.Keywords, StringComparer.Ordinal)
+        && ReadingMinutes == other.ReadingMinutes;
 
     /// <summary>Returns a hash code that is consistent with <see cref="Equals(TextReport?)"/>.</summary>
     public override int GetHashCode()
@@ -46,13 +48,15 @@ public sealed record TextReport(
             hash.Add(keyword, StringComparer.Ordinal);
         }
 
+        hash.Add(ReadingMinutes);
         return hash.ToHashCode();
     }
 
     /// <summary>
     /// Renders the report as a Markdown table. Lines end with "\n" and the average word length
-    /// has exactly two decimals in the invariant culture. The last row lists the keywords joined
-    /// by ", ", with any "|" in a keyword escaped as "\|"; it is left empty when there are no
+    /// has exactly two decimals in the invariant culture. The reading time row follows the
+    /// average word length row as "&lt;n&gt; min". The last row lists the keywords joined by
+    /// ", ", with any "|" in a keyword escaped as "\|"; it is left empty when there are no
     /// keywords.
     /// </summary>
     public string ToMarkdown()
@@ -61,6 +65,7 @@ public sealed record TextReport(
         var sentences = Sentences.ToString(CultureInfo.InvariantCulture);
         var paragraphs = Paragraphs.ToString(CultureInfo.InvariantCulture);
         var average = AverageWordLength.ToString("0.00", CultureInfo.InvariantCulture);
+        var readingMinutes = ReadingMinutes.ToString(CultureInfo.InvariantCulture);
         var keywords = string.Join(", ", Keywords.Select(keyword => keyword.Replace("|", "\\|", StringComparison.Ordinal)));
 
         return "| Statistic | Value |\n"
@@ -69,6 +74,7 @@ public sealed record TextReport(
             + $"| Sentences | {sentences} |\n"
             + $"| Paragraphs | {paragraphs} |\n"
             + $"| Average word length | {average} |\n"
+            + $"| Reading time | {readingMinutes} min |\n"
             + $"| Keywords | {keywords} |\n";
     }
 }
