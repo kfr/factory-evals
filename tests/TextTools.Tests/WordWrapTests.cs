@@ -27,6 +27,22 @@ public sealed class WordWrapTests
         Assert.Equal(["hello", "world"], WordWrap.Lines("   hello    world   ", 7));
 
     [Fact]
+    public void Breaks_lines_where_a_tab_was() =>
+        Assert.Equal(["one", "two"], WordWrap.Lines("one\ttwo", 5));
+
+    [Fact]
+    public void Treats_a_tab_between_words_like_a_space() =>
+        Assert.Equal(["one two"], WordWrap.Lines("one\ttwo", 20));
+
+    [Fact]
+    public void Collapses_runs_of_spaces_and_tabs_into_one_space() =>
+        Assert.Equal(["a b c d"], WordWrap.Lines("a\t\tb \t c\td", 10));
+
+    [Fact]
+    public void Never_puts_a_tab_in_a_line() =>
+        Assert.Equal(["one two", "three"], WordWrap.Lines("\tone\ttwo\tthree\t", 7));
+
+    [Fact]
     public void Keeps_line_breaks_as_paragraph_breaks() =>
         Assert.Equal(["one", "two three"], WordWrap.Lines("one\ntwo three", 20));
 
@@ -42,6 +58,8 @@ public sealed class WordWrapTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("    ")]
+    [InlineData("\t")]
+    [InlineData(" \t \n\t\t")]
     [InlineData(" \n  \n ")]
     public void Empty_or_whitespace_only_text_gives_no_lines(string text) =>
         Assert.Empty(WordWrap.Lines(text, 10));
