@@ -5,7 +5,7 @@ public sealed class TextStatsTests
     [Fact]
     public void Builds_the_full_report_for_a_multi_paragraph_text() =>
         Assert.Equal(
-            new TextReport(7, 3, 2, 33.0 / 7, ["fine,", "hello", "how", "thanks!", "world."]),
+            new TextReport(7, 3, 2, 33.0 / 7, ["fine,", "hello", "how", "thanks!", "world."], 1),
             TextStats.Analyze("Hello world. How are you?\n\nFine, thanks!"));
 
     [Theory]
@@ -34,7 +34,7 @@ public sealed class TextStatsTests
     [InlineData(" ")]
     [InlineData(" \t\r\n\n ")]
     public void Empty_or_white_space_only_text_gives_a_report_of_zeros(string text) =>
-        Assert.Equal(new TextReport(0, 0, 0, 0, []), TextStats.Analyze(text));
+        Assert.Equal(new TextReport(0, 0, 0, 0, [], 0), TextStats.Analyze(text));
 
     [Fact]
     public void Null_is_refused() =>
@@ -59,4 +59,14 @@ public sealed class TextStatsTests
     [InlineData(" \t\r\n\n ")]
     public void Empty_or_white_space_only_text_gives_no_keywords(string text) =>
         Assert.Empty(TextStats.Analyze(text).Keywords);
+
+    [Theory]
+    [InlineData("one two three")]
+    [InlineData("Hello, world!\n\nHow are you?")]
+    public void Reading_minutes_match_ReadingTime_at_the_default_speed(string text) =>
+        Assert.Equal(ReadingTime.Minutes(text), TextStats.Analyze(text).ReadingMinutes);
+
+    [Fact]
+    public void Reading_minutes_round_up_at_two_hundred_words_per_minute() =>
+        Assert.Equal(2, TextStats.Analyze(string.Join(' ', Enumerable.Repeat("word", 201))).ReadingMinutes);
 }

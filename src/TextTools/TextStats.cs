@@ -9,7 +9,8 @@ public static class TextStats
     /// <see cref="SentenceCount.Of(string)"/> and <see cref="ParagraphCount.Of(string)"/>. The
     /// average word length is the total length of all words, punctuation included, divided by
     /// the number of words; it is 0 when there are no words. The keywords are the five most
-    /// frequent words found by <see cref="Keywords.Top(string, int)"/>.
+    /// frequent words found by <see cref="Keywords.Top(string, int)"/>. The reading time is
+    /// <see cref="ReadingTime.Minutes(string?, int)"/> at the default speed.
     /// </summary>
     public static TextReport Analyze(string text)
     {
@@ -31,6 +32,6 @@ public static class TextStats
         }
 
         var averageWordLength = words == 0 ? 0 : (double)totalWordLength / words;
-        return new TextReport(words, sentences, paragraphs, averageWordLength, Keywords.Top(text, 5));
+        return new TextReport(words, sentences, paragraphs, averageWordLength, Keywords.Top(text, 5), ReadingTime.Minutes(text));
     }
 }
